@@ -31,6 +31,16 @@ I started from my own degree audit, which couldn't be exported cleanly, so I cap
 - It doesn't connect to UF's systems
 - Live mode calls the API directly from the browser, which is fine for a personal demo but a public deployment would need a small backend to keep keys private
 
+- ## Project structure
+index.html          page structure
+css/styles.css      all styling
+js/data.js          sample student, requirements, courses, programs
+js/tools.js         the four tool definitions and the functions that run them
+js/prompt.js        system prompt
+js/demo-answers.js  canned answers for demo mode
+js/agent.js         demo mode and the live agent loop (Anthropic Messages API)
+js/ui.js            sidebar, chat rendering, and page wiring
+
 ## Next steps
 
 - Parse UF's degree audit export directly instead of hand-structuring it
