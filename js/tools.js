@@ -19,9 +19,11 @@ function executeTool(name, input) {
   if (name === "search_courses") {
     const req = (input.requirement || "").toLowerCase();
     const topic = (input.topic || "").toLowerCase();
-    const matches = Object.entries(COURSES_DB).filter(([code, c]) =>
-      c.req.toLowerCase().includes(req) || req.includes(c.req.toLowerCase()) || c.name.toLowerCase().includes(topic)
-    ).map(([code, c]) => ({ code, ...c, prereqs_met: c.prereqs.every(p => STUDENT.completed.includes(p) || STUDENT.in_progress.includes(p)), status: STUDENT.completed.includes(code) ? "completed" : STUDENT.in_progress.includes(code) ? "in_progress" : "available" }));
+    const matches = Object.entries(COURSES_DB).filter(([code, c]) => {
+      const byReq = req && (c.req.toLowerCase().includes(req) || req.includes(c.req.toLowerCase()));
+      const byTopic = topic && c.name.toLowerCase().includes(topic);
+      return byReq || byTopic;
+    }).map(([code, c]) => ({ code, ...c, prereqs_met: c.prereqs.every(p => STUDENT.completed.includes(p) || STUDENT.in_progress.includes(p)), status: STUDENT.completed.includes(code) ? "completed" : STUDENT.in_progress.includes(code) ? "in_progress" : "available" }));
     return { courses: matches };
   }
   if (name === "build_schedule_plan") {

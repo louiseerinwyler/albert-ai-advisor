@@ -10,7 +10,7 @@ let isLoading = false;
 async function demoAgent(msg) {
   const hit = DEMO_ANSWERS.find(function (a) { return a.test.test(msg); });
   await new Promise(function (r) { setTimeout(r, 700); });
-  if (!hit) return { text: "Demo mode only answers the suggested questions on the left. For open-ended questions, reload the page and paste your own Anthropic API key above.", toolCalls: [] };
+  if (!hit) return { text: "Demo mode only answers the suggested questions below the message box. To ask something open-ended, choose “Use your own key” at the top right and paste your Anthropic API key.", toolCalls: [] };
   const toolCalls = hit.tools.map(function (t) { executeTool(t[0], t[1]); return { name: t[0], input: t[1] }; });
   return { text: hit.text, toolCalls: toolCalls };
 }
@@ -18,7 +18,7 @@ async function demoAgent(msg) {
 async function callAgent(userMessage) {
   if (DEMO_MODE) return demoAgent(userMessage);
   if (!ANTHROPIC_API_KEY || ANTHROPIC_API_KEY.length < 20) {
-    return { text: "⚠️ That key looks incomplete. Reload the page and paste your full Anthropic API key in the bar at the top.", toolCalls: [] };
+    return { text: "That key looks incomplete. Choose “Use your own key” at the top right and paste the full Anthropic API key.", toolCalls: [] };
   }
   conversationHistory.push({ role: "user", content: userMessage });
   let toolCallsToShow = [], finalText = "";

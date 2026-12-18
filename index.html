@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Albert: UF AI Academic Advisor</title>
+<title>Albert: AI Academic Advisor (demo)</title>
 <meta name="description" content="A demo AI academic advisor for University of Florida students. Checks degree requirements, searches courses, and drafts a semester plan using Claude tool calling. Sample data only.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Albert: AI Academic Advisor (demo)">
@@ -11,45 +11,78 @@
 <meta property="og:url" content="https://louiseerinwyler.github.io/albert-ai-advisor/">
 <meta property="og:image" content="https://louiseerinwyler.github.io/albert-ai-advisor/preview.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+<a class="skip" href="#chat-input">Skip to the question box</a>
 <div class="app">
-  <div class="header">
-    <div class="header-logo">UF</div>
-    <div class="header-title">Albert: AI Academic Advisor</div>
-    <span class="header-sub">beta</span>
-    <div class="header-badge">🔒 Human advisor review required for all changes</div>
-  </div>
-  <div class="sidebar">
-    <div class="student-card">
-      <div class="student-name">Sample Student</div>
-      <div class="student-meta">B.S. Business Administration, Information Systems</div>
-      <div class="student-meta">Fall 2026 · Critical Tracking Semester 6</div>
-      <div class="student-gpa">⭐ 3.50 UF GPA &nbsp;|&nbsp; 3.50 CT GPA</div>
+  <header class="top">
+    <div class="top__id">
+      <h1 class="top__name">Albert</h1>
+      <span class="top__tag">AI academic advisor, demo</span>
     </div>
-    <div class="section-label">Degree Progress</div>
-    <div id="progress-bars"></div>
-    <div class="section-label">Current Courses (Fall 2026)</div>
-    <div class="course-list" id="course-tags"></div>
-    <div class="section-label">Ask Albert</div>
-    <div class="quick-q" id="quick-questions"></div>
-  </div>
-  <div class="chat-area">
-    <div id="key-bar" class="key-bar">
-      <span>✨ Demo mode is on (no key needed). Have your own Anthropic API key? Paste it for live mode:</span>
-      <input id="key-input" class="key-input" type="password" placeholder="sk-ant-api03-..." autocomplete="off" />
-      <button id="key-btn" class="key-btn">Use my key</button>
+    <p class="top__note">Sample student and illustrative course data. This is not official UF advising.</p>
+    <div class="top__mode">
+      <span class="pill" id="mode-pill">Demo mode</span>
+      <button class="linkbtn" id="live-btn" type="button" aria-expanded="false" aria-controls="key-pop">Use your own key</button>
+      <button class="linkbtn audit-toggle" id="audit-toggle" type="button" aria-expanded="false" aria-controls="audit">Degree audit</button>
     </div>
-    <div class="messages" id="messages"></div>
-    <div class="input-area">
-      <div class="input-wrap">
-        <textarea id="chat-input" placeholder="Ask about requirements, your schedule, the AI certificate, graduation..." rows="1"></textarea>
+  </header>
+
+  <div class="keypop" id="key-pop" hidden>
+    <p class="keypop__t">Live mode lets you ask Albert anything about the sample student.</p>
+    <p class="keypop__s">Paste your own Anthropic API key. It stays in this browser tab and is sent only to Anthropic. Close the tab to forget it.</p>
+    <div class="keypop__row">
+      <input id="key-input" class="keypop__in" type="password" placeholder="sk-ant-..." autocomplete="off" aria-label="Anthropic API key">
+      <button id="key-btn" class="btn" type="button">Start live mode</button>
+    </div>
+    <p class="keypop__err" id="key-err" role="alert" hidden></p>
+  </div>
+
+  <aside class="audit" id="audit" aria-label="Degree audit">
+    <section class="student">
+      <h2 class="student__name">Sample Student</h2>
+      <p class="student__meta">B.S. Business Administration, Information Systems</p>
+      <p class="student__meta">Fall 2026, critical tracking semester 6. UF GPA 3.50.</p>
+    </section>
+    <section class="credits" aria-label="Credit progress">
+      <div class="credits__bar" id="credit-bar" role="img" aria-label="90 credits done, 12 in progress, 18 remaining of 120"></div>
+      <ul class="credits__key">
+        <li><i class="k k--done"></i>90 done</li>
+        <li><i class="k k--prog"></i>12 in progress</li>
+        <li><i class="k k--left"></i>18 left of 120</li>
+      </ul>
+    </section>
+    <section>
+      <h2 class="h2">Requirements</h2>
+      <p class="hint">Open a row to see its courses.</p>
+      <ul class="reqs" id="reqs"></ul>
+    </section>
+    <section>
+      <h2 class="h2">Still needed</h2>
+      <ul class="needed" id="needed"></ul>
+    </section>
+    <section>
+      <h2 class="h2">Taking this term</h2>
+      <p class="taking" id="taking"></p>
+    </section>
+  </aside>
+
+  <main class="session">
+    <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Conversation with Albert"></div>
+    <div class="composer">
+      <div class="chips" id="chips" aria-label="Suggested questions"></div>
+      <div class="composer__row">
+        <textarea id="chat-input" rows="1" placeholder="Ask about requirements, schedule, or graduation" aria-label="Your question"></textarea>
+        <button class="btn btn--send" id="send-btn" type="button">Ask</button>
       </div>
-      <button class="send-btn" id="send-btn" aria-label="Send">↑</button>
+      <p class="composer__note">Albert gives guidance only. Every recommendation needs confirmation from a UF academic advisor.</p>
     </div>
-    <div class="disclaimer">Albert provides guidance only. All recommendations require confirmation by a UF academic advisor. Sample data for demonstration, not official UF data.</div>
-  </div>
+  </main>
+</div>
 <script src="js/data.js"></script>
 <script src="js/tools.js"></script>
 <script src="js/prompt.js"></script>
